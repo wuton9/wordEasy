@@ -1,0 +1,123 @@
+key	zh-CN	en	fr	ru	es	ar
+common.ok	确定	OK	OK	ОК	Aceptar	موافق
+common.cancel	取消	Cancel	Annuler	Отмена	Cancelar	إلغاء
+common.done	完成	Done	Terminé	Готово	Listo	تم
+common.close	关闭	Close	Fermer	Закрыть	Cerrar	إغلاق
+common.quit	退出	Quit	Quitter	Выйти	Salir	إنهاء
+menu.settings	设置…	Settings…	Réglages…	Настройки…	Ajustes…	الإعدادات…
+menu.wordbook	单词本…	Wordbook…	Carnet de mots…	Словарь…	Diccionario…	دفتر الكلمات…
+menu.autotranslate	自动翻译	Auto-Translate	Traduction automatique	Автоперевод	Traducción automática	ترجمة تلقائية
+menu.pause	暂停取词	Pause capture	Suspendre la capture	Пауза захвата	Pausar captura	إيقاف الالتقاط مؤقتًا
+menu.launch	开机自启	Launch at Login	Lancer à l'ouverture de session	Запускать при входе	Abrir al iniciar sesión	التشغيل عند تسجيل الدخول
+menu.about	关于沃得易	About Easy Word	À propos de Mot Facile	О приложении «Лёгкое слово»	Acerca de Palabra Fácil	حول كلمة سهلة
+menu.perm	需要辅助功能权限…	Accessibility Permission Required…	Autorisation d'accessibilité requise…	Требуется разрешение на универсальный доступ…	Se requiere permiso de accesibilidad…	يلزم إذن إمكانية الوصول…
+popup.from	检测到	Detected	Détecté	Обнаружено	Detectado	تم الاكتشاف
+popup.speak	朗读	Speak	Lire	Озвучить	Leer	نطق
+popup.copy	复制译文	Copy Translation	Copier la traduction	Копировать перевод	Copiar traducción	نسخ الترجمة
+popup.copied	已复制	Copied	Copié	Скопировано	Copiado	تم النسخ
+popup.fav	收藏	Favorite	Favori	В избранное	Favorito	إضافة إلى المفضلة
+popup.faved	已收藏	Favorited	Ajouté aux favoris	В избранном	Añadido a favoritos	تمت الإضافة إلى المفضلة
+popup.wordbook	单词本	Wordbook	Carnet de mots	Словарь	Diccionario	دفتر الكلمات
+popup.settings	设置	Settings	Réglages	Настройки	Ajustes	الإعدادات
+popup.close	关闭	Close	Fermer	Закрыть	Cerrar	إغلاق
+popup.translating	翻译中…	Translating…	Traduction…	Перевод…	Traduciendo…	جارٍ الترجمة…
+popup.empty	没有取到选中的文字	No selected text captured	Aucun texte sélectionné n'a été capturé	Не удалось получить выделенный текст	No se pudo capturar el texto seleccionado	لم يتم التقاط أي نص محدد
+popup.error	翻译失败	Translation failed	Échec de la traduction	Не удалось перевести	Error de traducción	فشلت الترجمة
+popup.retry	重试	Retry	Réessayer	Повторить	Reintentar	إعادة المحاولة
+settings.title	设置	Settings	Réglages	Настройки	Ajustes	الإعدادات
+settings.trigger	触发按键	Trigger Key	Touche de déclenchement	Клавиша вызова	Tecla de activación	مفتاح التفعيل
+settings.trigger_hint	选中文字后按下此键即可取词翻译	Select text, then press this key to capture and translate it	Sélectionnez du texte, puis appuyez sur cette touche pour le capturer et le traduire	Выделите текст и нажмите эту клавишу, чтобы захватить его и перевести	Seleccione el texto y pulse esta tecla para capturarlo y traducirlo	حدد النص ثم اضغط هذا المفتاح لالتقاطه وترجمته
+settings.change	修改	Change	Modifier	Изменить	Cambiar	تغيير
+settings.press	请按下组合键（如 ⌥F8）… Esc 取消	Press a shortcut (e.g. ⌥F8)… Esc cancels	Appuyez sur un raccourci (ex. ⌥F8)… Échap pour annuler	Нажмите сочетание (напр. ⌥F8)… Esc — отмена	Pulsa un atajo (p. ej. ⌥F8)… Esc cancela	اضغط اختصارًا (مثل ⌥F8)… Esc للإلغاء
+settings.need_combo	需要与 ⌃ ⌥ ⌘ ⇧ 组合使用	Combine it with ⌃ ⌥ ⌘ ⇧	À combiner avec ⌃ ⌥ ⌘ ⇧	Используйте с ⌃ ⌥ ⌘ ⇧	Combínalo con ⌃ ⌥ ⌘ ⇧	استخدمه مع ⌃ ⌥ ⌘ ⇧
+settings.target	翻译目标语言	Target Language	Langue cible	Целевой язык	Idioma de destino	لغة الهدف
+settings.ui	界面语言	Interface Language	Langue de l'interface	Язык интерфейса	Idioma de la interfaz	لغة الواجهة
+settings.source	翻译源	Translation Source	Source de traduction	Источник перевода	Origen de la traducción	مصدر الترجمة
+settings.test	测速	Test Speed	Tester la vitesse	Проверить скорость	Probar velocidad	اختبار السرعة
+settings.testing	测速中…	Testing Speed…	Test de vitesse…	Проверка скорости…	Probando velocidad…	جارٍ اختبار السرعة…
+settings.auto	自动（测速选择最快）	Automatic (fastest)	Automatique (rapide)	Авто (быстрый)	Automático (rápido)	تلقائي (الأسرع)
+settings.autotranslate	鼠标选中文字后自动翻译	Translate automatically when text is selected with the mouse	Traduire automatiquement le texte sélectionné à la souris	Автоматически переводить текст, выделенный мышью	Traducir automáticamente el texto seleccionado con el ratón	الترجمة تلقائيًا عند تحديد النص بالفأرة
+settings.pause	全屏程序时自动暂停	Pause automatically in full-screen apps	Suspendre automatiquement en mode plein écran	Автоматически приостанавливать в полноэкранных приложениях	Pausar automáticamente en aplicaciones a pantalla completa	الإيقاف المؤقت تلقائيًا في التطبيقات بملء الشاشة
+settings.launch	开机自启	Launch at Login	Lancer à l'ouverture de session	Запускать при входе	Abrir al iniciar sesión	التشغيل عند تسجيل الدخول
+settings.perm	辅助功能权限	Accessibility Permission	Autorisation d'accessibilité	Разрешение на универсальный доступ	Permiso de accesibilidad	إذن إمكانية الوصول
+settings.granted	已授权	Granted	Accordée	Разрешено	Concedido	ممنوح
+settings.not_granted	未授权	Not granted	Non autorisé	Не разрешено	No autorizado	غير مسموح
+settings.grant	去授权	Grant Access	Autoriser	Разрешить	Conceder acceso	منح الإذن
+settings.version	版本	Version	Version	Версия	Versión	الإصدار
+settings.quit	退出沃得易	Quit Easy Word	Quitter Mot Facile	Выйти из приложения «Лёгкое слово»	Salir de Palabra Fácil	إنهاء كلمة سهلة
+settings.wordbook	单词本	Wordbook	Carnet de mots	Словарь	Diccionario	دفتر الكلمات
+settings.latency	延迟	Latency	Latence	Задержка	Latencia	زمن الاستجابة
+wb.title	单词本	Wordbook	Carnet de mots	Словарь	Diccionario	دفتر الكلمات
+wb.search	搜索原文 / 译文 / 语言	Search source text, translation, or language	Rechercher dans le texte source, la traduction ou la langue	Поиск по оригиналу, переводу или языку	Buscar en texto original, traducción o idioma	البحث في النص الأصلي أو الترجمة أو اللغة
+wb.sort	排序	Sort	Trier	Сортировка	Ordenar	فرز
+wb.time_desc	添加时间（新→旧）	Date added (newest first)	Date d'ajout (du plus récent au plus ancien)	Время добавления (сначала новые)	Fecha de adición (más recientes primero)	وقت الإضافة (الأحدث أولًا)
+wb.time_asc	添加时间（旧→新）	Date added (oldest first)	Date d'ajout (du plus ancien au plus récent)	Время добавления (сначала старые)	Fecha de adición (más antiguos primero)	وقت الإضافة (الأقدم أولًا)
+wb.lang	按语言	By Language	Par langue	По языку	Por idioma	حسب اللغة
+wb.az	A-Z	A-Z	A-Z	A-Z	A-Z	A-Z
+wb.za	Z-A	Z-A	Z-A	Z-A	Z-A	Z-A
+wb.col_text	原文	Source Text	Texte source	Оригинал	Texto original	النص الأصلي
+wb.col_trans	译文	Translation	Traduction	Перевод	Traducción	الترجمة
+wb.col_lang	语言	Language	Langue	Язык	Idioma	اللغة
+wb.col_time	收藏时间	Date Saved	Date d'ajout aux favoris	Дата добавления в избранное	Fecha de guardado	وقت الحفظ
+wb.edit	编辑	Edit	Modifier	Изменить	Editar	تحرير
+wb.delete	删除	Delete	Supprimer	Удалить	Eliminar	حذف
+wb.delete_confirm	确定删除“%@”吗？	Are you sure you want to delete “%@”?	Voulez-vous vraiment supprimer « %@ » ?	Вы уверены, что хотите удалить «%@»?	¿Seguro que quiere eliminar «%@»?	هل تريد بالتأكيد حذف «%@»؟
+wb.empty	还没有收藏的单词	No saved words yet	Aucun mot dans les favoris pour l'instant	В избранном пока нет слов	Aún no hay palabras en favoritos	لا توجد كلمات في المفضلة بعد
+wb.card	单词卡片	Word Card	Fiche de mot	Карточка слова	Tarjeta de palabra	بطاقة كلمة
+wb.translate_to	翻译成	Translate to	Traduire vers	Перевести на	Traducir a	ترجمة إلى
+wb.save	保存	Save	Enregistrer	Сохранить	Guardar	حفظ
+wb.remove	移除收藏	Remove from Favorites	Retirer des favoris	Удалить из избранного	Quitar de favoritos	إزالة من المفضلة
+wb.speak	朗读	Speak	Lire	Озвучить	Leer	نطق
+lang.system	跟随系统	Follow System	Suivre le système	Как в системе	Seguir al sistema	حسب النظام
+onboard.title	欢迎使用沃得易	Welcome to Easy Word	Bienvenue dans Mot Facile	Добро пожаловать в приложение «Лёгкое слово»	Bienvenido a Palabra Fácil	مرحبًا بك في كلمة سهلة
+onboard.body	沃得易是划词翻译工具：选中文字后按鼠标侧键即可翻译。首次使用需要在“系统设置 › 隐私与安全性 › 辅助功能”中允许沃得易，才能监听鼠标和复制选中文字。	Easy Word is a select-to-translate tool: select text and press a mouse side button to translate it. On first use, allow Easy Word in “System Settings › Privacy & Security › Accessibility” so it can monitor the mouse and copy selected text.	Mot Facile est un outil de traduction par sélection : sélectionnez du texte, puis appuyez sur un bouton latéral de la souris pour le traduire. À la première utilisation, autorisez Mot Facile dans « Réglages Système › Confidentialité et sécurité › Accessibilité » pour qu'il puisse surveiller la souris et copier le texte sélectionné.	«Лёгкое слово» — инструмент перевода выделенного текста: выделите текст и нажмите боковую кнопку мыши, чтобы перевести его. При первом использовании разрешите приложению «Лёгкое слово» доступ в разделе «Системные настройки › Конфиденциальность и безопасность › Универсальный доступ», чтобы оно могло отслеживать мышь и копировать выделенный текст.	Palabra Fácil es una herramienta de traducción por selección: seleccione texto y pulse un botón lateral del ratón para traducirlo. En el primer uso, autorice Palabra Fácil en «Ajustes del Sistema › Privacidad y seguridad › Accesibilidad» para que pueda supervisar el ratón y copiar el texto seleccionado.	كلمة سهلة أداة لترجمة النص المحدد: حدد النص ثم اضغط زرًا جانبيًا في الفأرة لترجمته. عند الاستخدام الأول، امنح تطبيق كلمة سهلة الإذن في «إعدادات النظام › الخصوصية والأمان › إمكانية الوصول» ليتمكن من مراقبة الفأرة ونسخ النص المحدد.
+onboard.open	打开系统设置	Open System Settings	Ouvrir Réglages Système	Открыть Системные настройки	Abrir Ajustes del Sistema	فتح إعدادات النظام
+settings.mode	显示模式	Display mode	Mode d'affichage	Режим отображения	Modo de visualización	وضع العرض
+mode.bubble	气泡（指向选区）	Bubble (points to selection)	Bulle (vers la sélection)	Пузырь (к выделению)	Burbuja (a la selección)	فقاعة (تشير إلى التحديد)
+mode.card	卡片（当前样式）	Card (current style)	Carte (style actuel)	Карточка (текущий)	Tarjeta (actual)	بطاقة (النمط الحالي)
+mode.fixed	固定位置	Fixed corner	Position fixe	Фиксированный угол	Esquina fija	زاوية ثابتة
+settings.opacity	气泡透明度	Bubble transparency	Transparence de la bulle	Прозрачность пузыря	Transparencia de la burbuja	شفافية الفقاعة
+settings.corner	固定位置	Fixed corner	Coin fixe	Угол	Esquina	الزاوية
+corner.tl	左上	Top left	En haut à gauche	Слева сверху	Arriba izquierda	أعلى اليسار
+corner.tr	右上	Top right	En haut à droite	Справа сверху	Arriba derecha	أعلى اليمين
+corner.bl	左下	Bottom left	En bas à gauche	Слева снизу	Abajo izquierda	أسفل اليسار
+corner.br	右下	Bottom right	En bas à droite	Справа снизу	Abajo derecha	أسفل اليمين
+popup.collapse	最小化	Minimize	Réduire	Свернуть	Minimizar	تصغير
+popup.restore	展开	Restore	Restaurer	Развернуть	Restaurar	استعادة
+menu.history	历史记录	History	Historique	История	Historial	السجل
+settings.content	显示内容	Display	Affichage	Отображение	Mostrar	المحتوى
+settings.show_ipa	音标	Phonetics	Phonétique	Транскрипция	Fonética	النطق
+settings.show_pos	词性	Part of speech	Nature	Часть речи	Categoría	نوع الكلمة
+settings.show_examples	例句	Examples	Exemples	Примеры	Ejemplos	أمثلة
+settings.show_context	上下文句子	Context sentence	Phrase de contexte	Контекст	Oración de contexto	جملة السياق
+history.title	历史记录	History	Historique	История	Historial	السجل
+history.search	搜索历史记录	Search history	Rechercher dans l'historique	Поиск по истории	Buscar en el historial	بحث في السجل
+history.empty	暂无历史记录	No history yet	Aucun historique	История пуста	Sin historial	لا يوجد سجل
+history.clear	清空	Clear	Effacer	Очистить	Borrar	مسح
+history.clear_confirm	确定清空全部历史记录吗？	Clear all history?	Effacer tout l'historique ?	Очистить всю историю?	¿Borrar todo el historial?	مسح كامل السجل؟
+history.copy	复制译文	Copy translation	Copier la traduction	Копировать перевод	Copiar traducción	نسخ الترجمة
+popup.context	语境	Context	Contexte	Контекст	Contexto	السياق
+popup.senses	词典释义	Dictionary	Définitions	Значения	Diccionario	معاني القاموس
+menu.edit	编辑	Edit	Édition	Правка	Edición	تحرير
+menu.undo	撤销	Undo	Annuler	Отменить	Deshacer	تراجع
+menu.redo	重做	Redo	Rétablir	Повторить	Rehacer	إعادة
+menu.cut	剪切	Cut	Couper	Вырезать	Cortar	قص
+menu.copy	复制	Copy	Copier	Копировать	Copiar	نسخ
+menu.paste	粘贴	Paste	Coller	Вставить	Pegar	لصق
+menu.selectall	全选	Select All	Tout sélectionner	Выбрать всё	Seleccionar todo	تحديد الكل
+popup.example	例	e.g.	Ex.	Напр.	Ej.	مثال
+popup.context_meaning	语境义	contextual	sens contextuel	по контексту	según contexto	حسب السياق
+pos.noun	名词	noun	nom	сущ.	sustantivo	اسم
+pos.verb	动词	verb	verbe	глаг.	verbo	فعل
+pos.adj	形容词	adjective	adjectif	прил.	adjetivo	صفة
+pos.adv	副词	adverb	adverbe	нареч.	adverbio	ظرف
+pos.pron	代词	pronoun	pronom	мест.	pronombre	ضمير
+pos.phrase	短语	phrase	locution	фраза	frase	عبارة
+history.count	次数	Count	Fois	Раз	Veces	المرات
+history.last	最近查询	Last lookup	Dernière recherche	Последний запрос	Última consulta	آخر بحث
+popup.language	翻译语言	Source language	Langue source	Язык источника	Idioma de origen	لغة المصدر
+menu.log	打开日志	Open log	Ouvrir le journal	Открыть журнал	Abrir registro	فتح السجل
+menu.datafolder	打开数据文件夹	Open data folder	Ouvrir le dossier	Открыть папку данных	Abrir carpeta de datos	فتح مجلد البيانات
+wb.export	导出	Export	Exporter	Экспорт	Exportar	تصدير
+wb.export_failed	导出失败	Export failed	Échec de l'export	Ошибка экспорта	Error al exportar	فشل التصدير
+menu.uninstall	清理数据并退出…	Clear data and quit…	Effacer les données et quitter…	Очистить данные и выйти…	Borrar datos y salir…	مسح البيانات والخروج…
