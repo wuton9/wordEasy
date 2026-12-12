@@ -1,245 +1,452 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace WordEasy
+namespace WordEasy;
+
+public sealed class SettingsForm : Form
 {
-    public sealed class SettingsForm : Form
-    {
-        private readonly AppContext app;
-        private readonly Label triggerValue;
-        private readonly ComboBox targetBox;
-        private readonly ComboBox modeBox;
-        private readonly ComboBox cornerBox;
-        private readonly TrackBar opacityBar;
-        private readonly CheckBox autoTranslate;
-        private readonly CheckBox showIpa;
-        private readonly CheckBox showPos;
-        private readonly CheckBox showExamples;
-        private readonly CheckBox showContext;
-        private readonly CheckBox autostart;
+	private readonly AppContext app;
 
-        public SettingsForm(AppContext app)
-        {
-            this.app = app;
-            Text = "沃得易 设置";
-            Width = 560;
-            Height = 640;
-            StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            Font = new Font("Microsoft YaHei UI", 9.5f);
+	private readonly Label triggerValue;
 
-            var root = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                Padding = new Padding(18),
-                AutoScroll = true
-            };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
+	private readonly ComboBox targetBox;
 
-            int row = 0;
-            void AddRow(string label, Control control)
-            {
-                root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                root.Controls.Add(new Label
-                {
-                    Text = label,
-                    AutoSize = true,
-                    Anchor = AnchorStyles.Left,
-                    Margin = new Padding(0, 8, 0, 8)
-                }, 0, row);
-                control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-                root.Controls.Add(control, 1, row);
-                row++;
-            }
+	private readonly ComboBox translationSourceBox;
 
-            triggerValue = new Label
-            {
-                Text = TriggerText(),
-                AutoSize = true,
-                Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Bold)
-            };
-            var changeButton = new Button { Text = "修改", Width = 64, Height = 26 };
-            changeButton.Click += (_, _) => app.CaptureTrigger(this);
-            var triggerPanel = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-            triggerPanel.Controls.Add(triggerValue);
-            triggerPanel.Controls.Add(changeButton);
-            AddRow("触发按键", triggerPanel);
+	private readonly ComboBox modeBox;
 
-            targetBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
-            foreach (var language in Languages.All) targetBox.Items.Add(language);
-            targetBox.SelectedIndex = Math.Max(0, Languages.All.FindIndex(l => l.Code == Store.Config.TargetLang));
-            targetBox.SelectedIndexChanged += (_, _) =>
-            {
-                if (targetBox.SelectedItem is TargetLanguage language)
-                {
-                    Store.Config.TargetLang = language.Code;
-                    Store.SaveConfig();
-                }
-            };
-            AddRow("翻译目标语言", targetBox);
+	private readonly ComboBox cornerBox;
 
-            var speedButton = new Button { Text = "测速", Width = 64, Height = 26 };
-            var speedLabel = new Label { AutoSize = true, ForeColor = Color.Gray };
-            speedButton.Click += async (_, _) =>
-            {
-                speedButton.Enabled = false;
-                speedLabel.Text = "测速中…";
-                var results = await new Translator().TestLatencyAsync(Store.Config.TargetLang);
-                Store.Config.Latency = results;
-                Store.SaveConfig();
-                speedLabel.Text = string.Join("  ", results.Select(kv =>
-                    $"{kv.Key} {(kv.Value >= 90 ? "-" : kv.Value.ToString("0.00") + "s")}"));
-                speedButton.Enabled = true;
-            };
-            var speedPanel = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-            speedPanel.Controls.Add(speedButton);
-            speedPanel.Controls.Add(speedLabel);
-            AddRow("翻译源测速", speedPanel);
+	private readonly TrackBar opacityBar;
 
-            modeBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
-            modeBox.Items.AddRange(new object[] { L10n.T("card"), L10n.T("bubble"), L10n.T("fixed") });
-            modeBox.SelectedIndex = Store.Config.DisplayMode switch
-            {
-                "bubble" => 1,
-                "fixed" => 2,
-                _ => 0
-            };
-            modeBox.SelectedIndexChanged += (_, _) =>
-            {
-                Store.Config.DisplayMode = modeBox.SelectedIndex switch { 1 => "bubble", 2 => "fixed", _ => "card" };
-                Store.SaveConfig();
-            };
-            AddRow("显示模式", modeBox);
+	private readonly CheckBox autoTranslate;
 
-            opacityBar = new TrackBar { Minimum = 30, Maximum = 100, TickFrequency = 10, Value = (int)Math.Round(Store.Config.BubbleOpacity * 100) };
-            opacityBar.ValueChanged += (_, _) =>
-            {
-                Store.Config.BubbleOpacity = opacityBar.Value / 100.0;
-                Store.SaveConfig();
-            };
-            AddRow("气泡不透明度 (%)", opacityBar);
+	private readonly CheckBox showIpa;
 
-            cornerBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 160 };
-            cornerBox.Items.AddRange(new object[] { "右下", "左下", "右上", "左上" });
-            cornerBox.SelectedIndex = Store.Config.FixedCorner switch
-            {
-                "bottomLeft" => 1,
-                "topRight" => 2,
-                "topLeft" => 3,
-                _ => 0
-            };
-            cornerBox.SelectedIndexChanged += (_, _) =>
-            {
-                Store.Config.FixedCorner = cornerBox.SelectedIndex switch
-                {
-                    1 => "bottomLeft",
-                    2 => "topRight",
-                    3 => "topLeft",
-                    _ => "bottomRight"
-                };
-                Store.SaveConfig();
-            };
-            AddRow("固定位置", cornerBox);
+	private readonly CheckBox showPos;
 
-            autoTranslate = new CheckBox { Text = "鼠标选中文字后自动翻译", Checked = Store.Config.AutoTranslateSelection, AutoSize = true };
-            autoTranslate.CheckedChanged += (_, _) => { Store.Config.AutoTranslateSelection = autoTranslate.Checked; Store.SaveConfig(); };
-            AddRow("", autoTranslate);
+	private readonly CheckBox showExamples;
 
-            showIpa = new CheckBox { Text = "显示音标", Checked = Store.Config.ShowIPA, AutoSize = true };
-            showIpa.CheckedChanged += (_, _) => { Store.Config.ShowIPA = showIpa.Checked; Store.SaveConfig(); };
-            AddRow("显示内容", showIpa);
+	private readonly CheckBox showContext;
 
-            showPos = new CheckBox { Text = "显示词性", Checked = Store.Config.ShowPOS, AutoSize = true };
-            showPos.CheckedChanged += (_, _) => { Store.Config.ShowPOS = showPos.Checked; Store.SaveConfig(); };
-            AddRow("", showPos);
+	private readonly CheckBox autostart;
 
-            showExamples = new CheckBox { Text = "显示例句", Checked = Store.Config.ShowExamples, AutoSize = true };
-            showExamples.CheckedChanged += (_, _) => { Store.Config.ShowExamples = showExamples.Checked; Store.SaveConfig(); };
-            AddRow("", showExamples);
+	private static string RunKey => "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
-            showContext = new CheckBox { Text = "显示上下文句子", Checked = Store.Config.ShowContext, AutoSize = true };
-            showContext.CheckedChanged += (_, _) => { Store.Config.ShowContext = showContext.Checked; Store.SaveConfig(); };
-            AddRow("", showContext);
+	public SettingsForm(AppContext app)
+	{
+		SettingsForm settingsForm = this;
+		this.app = app;
+		Text = "沃得易 设置";
+		base.Width = 560;
+		base.Height = 640;
+		base.StartPosition = FormStartPosition.CenterScreen;
+		base.FormBorderStyle = FormBorderStyle.FixedDialog;
+		base.MaximizeBox = false;
+		base.MinimizeBox = false;
+		Font = new Font("Microsoft YaHei UI", 9.5f);
+		TableLayoutPanel root = new TableLayoutPanel
+		{
+			Dock = DockStyle.Fill,
+			ColumnCount = 2,
+			Padding = new Padding(18),
+			AutoScroll = true
+		};
+		root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40f));
+		root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60f));
+		int row = 0;
+		triggerValue = new Label
+		{
+			Text = TriggerText(),
+			AutoSize = true,
+			Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Bold)
+		};
+		Button button = new Button
+		{
+			Text = "修改",
+			Width = 64,
+			Height = 26
+		};
+		button.Click += delegate
+		{
+			app.CaptureTrigger(settingsForm);
+		};
+		FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel
+		{
+			AutoSize = true,
+			WrapContents = false
+		};
+		flowLayoutPanel.Controls.Add(triggerValue);
+		flowLayoutPanel.Controls.Add(button);
+		AddRow("触发按键", flowLayoutPanel);
+		targetBox = new ComboBox
+		{
+			DropDownStyle = ComboBoxStyle.DropDownList,
+			Width = 240
+		};
+		foreach (TargetLanguage item in Languages.All)
+		{
+			targetBox.Items.Add(item);
+		}
+		targetBox.SelectedIndex = Math.Max(0, Languages.All.FindIndex((TargetLanguage l) => l.Code == Store.Config.TargetLang));
+		targetBox.SelectedIndexChanged += delegate
+		{
+			if (settingsForm.targetBox.SelectedItem is TargetLanguage targetLanguage)
+			{
+				Store.Config.TargetLang = targetLanguage.Code;
+				Store.SaveConfig();
+			}
+		};
+		AddRow("翻译目标语言", targetBox);
+		translationSourceBox = new ComboBox
+		{
+			DropDownStyle = ComboBoxStyle.DropDownList,
+			Width = 240
+		};
+		translationSourceBox.Items.Add("自动（测速选择最快）");
+		for (int i = 0; i < Translator.ProviderNames.Length; i++)
+		{
+			translationSourceBox.Items.Add(Translator.ProviderNames[i]);
+		}
+		translationSourceBox.SelectedIndex = SourceIndex(Store.Config.TranslationSource);
+		translationSourceBox.SelectedIndexChanged += delegate
+		{
+			Store.Config.TranslationSource = SourceCode(settingsForm.translationSourceBox.SelectedIndex);
+			Translator.ClearCooldowns();
+			Store.SaveConfig();
+			if (Store.Config.TranslationSource == "auto" && Translator.NeedsSpeedTest())
+			{
+				System.Threading.Tasks.Task.Run(async delegate
+				{
+					await Translator.AutoSpeedTestAsync();
+				});
+			}
+		};
+		AddRow("翻译源", translationSourceBox);
+		Button speedButton = new Button
+		{
+			Text = "测速",
+			Width = 64,
+			Height = 26
+		};
+		Label speedLabel = new Label
+		{
+			AutoSize = true,
+			ForeColor = Color.Gray
+		};
+		speedButton.Click += async delegate
+		{
+			speedButton.Enabled = false;
+			speedLabel.Text = "测速中…";
+			try
+			{
+				Dictionary<string, double> dictionary = await new Translator().TestLatencyAsync(Store.Config.TargetLang);
+				// FIX: failed measurements (99) must not be persisted, otherwise one
+				// speed test during a rate-limit window permanently ranks a dead provider
+				// first (which matters for the MyMemory fallback quality).
+				Store.Config.Latency = dictionary.Where((KeyValuePair<string, double> kv) => kv.Value < 90.0).ToDictionary((KeyValuePair<string, double> kv) => kv.Key, (KeyValuePair<string, double> kv) => kv.Value);
+				Store.Config.LatencyTestedAt = DateTime.Now.ToString("o");
+				Translator.ClearCooldowns();
+				Store.SaveConfig();
+				speedLabel.Text = string.Join("  ", dictionary.Select((KeyValuePair<string, double> kv) => ProviderDisplay(kv.Key) + " " + ((kv.Value >= 90.0) ? "-" : (kv.Value.ToString("0.00") + "s"))));
+			}
+			catch (Exception ex)
+			{
+				speedLabel.Text = "测速失败：" + ex.Message;
+			}
+			finally
+			{
+				if (!speedButton.IsDisposed)
+				{
+					speedButton.Enabled = true;
+				}
+			}
+		};
+		FlowLayoutPanel flowLayoutPanel2 = new FlowLayoutPanel
+		{
+			AutoSize = true,
+			WrapContents = false
+		};
+		flowLayoutPanel2.Controls.Add(speedButton);
+		flowLayoutPanel2.Controls.Add(speedLabel);
+		AddRow("翻译源测速", flowLayoutPanel2);
+		modeBox = new ComboBox
+		{
+			DropDownStyle = ComboBoxStyle.DropDownList,
+			Width = 200
+		};
+		modeBox.Items.AddRange(new object[3]
+		{
+			L10n.T("card"),
+			L10n.T("bubble"),
+			L10n.T("fixed")
+		});
+		ComboBox comboBox = modeBox;
+		string displayMode = Store.Config.DisplayMode;
+		comboBox.SelectedIndex = ((displayMode == "bubble") ? 1 : ((displayMode == "fixed") ? 2 : 0));
+		modeBox.SelectedIndexChanged += delegate
+		{
+			Config config = Store.Config;
+			config.DisplayMode = settingsForm.modeBox.SelectedIndex switch
+			{
+				1 => "bubble", 
+				2 => "fixed", 
+				_ => "card", 
+			};
+			Store.SaveConfig();
+		};
+		AddRow("显示模式", modeBox);
+		opacityBar = new TrackBar
+		{
+			Minimum = 30,
+			Maximum = 100,
+			TickFrequency = 10,
+			Value = Math.Clamp((int)Math.Round(Store.Config.BubbleOpacity * 100.0), 30, 100)
+		};
+		opacityBar.ValueChanged += delegate
+		{
+			Store.Config.BubbleOpacity = (double)settingsForm.opacityBar.Value / 100.0;
+			Store.SaveConfig();
+		};
+		AddRow("气泡不透明度 (%)", opacityBar);
+		cornerBox = new ComboBox
+		{
+			DropDownStyle = ComboBoxStyle.DropDownList,
+			Width = 160
+		};
+		cornerBox.Items.AddRange(new object[4] { "右下", "左下", "右上", "左上" });
+		comboBox = cornerBox;
+		comboBox.SelectedIndex = Store.Config.FixedCorner switch
+		{
+			"bottomLeft" => 1, 
+			"topRight" => 2, 
+			"topLeft" => 3, 
+			_ => 0, 
+		};
+		cornerBox.SelectedIndexChanged += delegate
+		{
+			Config config = Store.Config;
+			config.FixedCorner = settingsForm.cornerBox.SelectedIndex switch
+			{
+				1 => "bottomLeft", 
+				2 => "topRight", 
+				3 => "topLeft", 
+				_ => "bottomRight", 
+			};
+			Store.SaveConfig();
+		};
+		AddRow("固定位置", cornerBox);
+		autoTranslate = new CheckBox
+		{
+			Text = "鼠标选中文字后自动翻译",
+			Checked = Store.Config.AutoTranslateSelection,
+			AutoSize = true
+		};
+		autoTranslate.CheckedChanged += delegate
+		{
+			Store.Config.AutoTranslateSelection = settingsForm.autoTranslate.Checked;
+			Store.SaveConfig();
+		};
+		AddRow("", autoTranslate);
+		showIpa = new CheckBox
+		{
+			Text = "显示音标",
+			Checked = Store.Config.ShowIPA,
+			AutoSize = true
+		};
+		showIpa.CheckedChanged += delegate
+		{
+			Store.Config.ShowIPA = settingsForm.showIpa.Checked;
+			Store.SaveConfig();
+		};
+		AddRow("显示内容", showIpa);
+		showPos = new CheckBox
+		{
+			Text = "显示词性",
+			Checked = Store.Config.ShowPOS,
+			AutoSize = true
+		};
+		showPos.CheckedChanged += delegate
+		{
+			Store.Config.ShowPOS = settingsForm.showPos.Checked;
+			Store.SaveConfig();
+		};
+		AddRow("", showPos);
+		showExamples = new CheckBox
+		{
+			Text = "显示例句",
+			Checked = Store.Config.ShowExamples,
+			AutoSize = true
+		};
+		showExamples.CheckedChanged += delegate
+		{
+			Store.Config.ShowExamples = settingsForm.showExamples.Checked;
+			Store.SaveConfig();
+		};
+		AddRow("", showExamples);
+		showContext = new CheckBox
+		{
+			Text = "显示上下文句子",
+			Checked = Store.Config.ShowContext,
+			AutoSize = true
+		};
+		showContext.CheckedChanged += delegate
+		{
+			Store.Config.ShowContext = settingsForm.showContext.Checked;
+			Store.SaveConfig();
+		};
+		AddRow("", showContext);
+		autostart = new CheckBox
+		{
+			Text = "开机自启",
+			Checked = IsAutostartEnabled(),
+			AutoSize = true
+		};
+		autostart.CheckedChanged += delegate
+		{
+			SetAutostart(settingsForm.autostart.Checked);
+		};
+		AddRow("", autostart);
+		FlowLayoutPanel flowLayoutPanel3 = new FlowLayoutPanel
+		{
+			Dock = DockStyle.Bottom,
+			Height = 44,
+			FlowDirection = FlowDirection.LeftToRight,
+			Padding = new Padding(10)
+		};
+		Button button2 = new Button
+		{
+			Text = "单词本",
+			Width = 88
+		};
+		button2.Click += delegate
+		{
+			app.ShowWordbook();
+		};
+		Button button3 = new Button
+		{
+			Text = "历史记录",
+			Width = 88
+		};
+		button3.Click += delegate
+		{
+			app.ShowHistory();
+		};
+		Button button4 = new Button
+		{
+			Text = "卸载…",
+			Width = 72
+		};
+		button4.Click += delegate
+		{
+			Installer.Uninstall();
+		};
+		Button button5 = new Button
+		{
+			Text = "关闭",
+			Width = 72
+		};
+		button5.Click += delegate
+		{
+			settingsForm.Hide();
+		};
+		flowLayoutPanel3.Controls.Add(button2);
+		flowLayoutPanel3.Controls.Add(button3);
+		flowLayoutPanel3.Controls.Add(button4);
+		flowLayoutPanel3.Controls.Add(button5);
+		base.Controls.Add(root);
+		base.Controls.Add(flowLayoutPanel3);
+		void AddRow(string label, Control control)
+		{
+			root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+			root.Controls.Add(new Label
+			{
+				Text = label,
+				AutoSize = true,
+				Anchor = AnchorStyles.Left,
+				Margin = new Padding(0, 8, 0, 8)
+			}, 0, row);
+			control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+			root.Controls.Add(control, 1, row);
+			row++;
+		}
+	}
 
-            autostart = new CheckBox { Text = "开机自启", Checked = IsAutostartEnabled(), AutoSize = true };
-            autostart.CheckedChanged += (_, _) => SetAutostart(autostart.Checked);
-            AddRow("", autostart);
+	public void RefreshTrigger()
+	{
+		triggerValue.Text = TriggerText();
+	}
 
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10) };
-            var wordbook = new Button { Text = "单词本", Width = 88 };
-            wordbook.Click += (_, _) => app.ShowWordbook();
-            var history = new Button { Text = "历史记录", Width = 88 };
-            history.Click += (_, _) => app.ShowHistory();
-            var uninstall = new Button { Text = "卸载…", Width = 72 };
-            uninstall.Click += (_, _) => Installer.Uninstall();
-            var close = new Button { Text = "关闭", Width = 72 };
-            close.Click += (_, _) => Hide();
-            buttons.Controls.Add(wordbook);
-            buttons.Controls.Add(history);
-            buttons.Controls.Add(uninstall);
-            buttons.Controls.Add(close);
+	private static int SourceIndex(string code)
+	{
+		int num = Array.IndexOf(Translator.Providers, code);
+		return (num >= 0) ? (num + 1) : 0;
+	}
 
-            Controls.Add(root);
-            Controls.Add(buttons);
-        }
+	private static string SourceCode(int index)
+	{
+		if (index > 0 && index - 1 < Translator.Providers.Length)
+		{
+			return Translator.Providers[index - 1];
+		}
+		return "auto";
+	}
 
-        public void RefreshTrigger()
-        {
-            triggerValue.Text = TriggerText();
-        }
+	private static string ProviderDisplay(string provider)
+	{
+		int num = Array.IndexOf(Translator.Providers, provider);
+		return (num >= 0) ? Translator.ProviderNames[num] : provider;
+	}
 
-        private static string TriggerText()
-        {
-            var trigger = Store.Config.Trigger;
-            if (trigger.StartsWith("hotkey:")) return "键盘 " + trigger.Substring(7).ToUpperInvariant();
-            return trigger switch
-            {
-                "xbutton2" => "鼠标前侧键",
-                "xbutton1" => "鼠标后侧键",
-                "middle" => "鼠标中键",
-                "right" => "鼠标右键",
-                _ => trigger
-            };
-        }
+	private static string TriggerText()
+	{
+		string trigger = string.IsNullOrWhiteSpace(Store.Config.Trigger) ? "xbutton2" : Store.Config.Trigger;
+		if (trigger.StartsWith("hotkey:"))
+		{
+			return "键盘 " + trigger.Substring(7).ToUpperInvariant();
+		}
+		return trigger switch
+		{
+			"xbutton2" => "鼠标前侧键", 
+			"xbutton1" => "鼠标后侧键", 
+			"middle" => "鼠标中键", 
+			"right" => "鼠标右键", 
+			_ => trigger, 
+		};
+	}
 
-        private static string RunKey => @"Software\Microsoft\Windows\CurrentVersion\Run";
+	public static bool IsAutostartEnabled()
+	{
+		using RegistryKey registryKey = Registry.CurrentUser.OpenSubKey(RunKey);
+		return registryKey?.GetValue("WordEasy") != null;
+	}
 
-        public static bool IsAutostartEnabled()
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue("WordEasy") != null;
-        }
+	public static void SetAutostart(bool enabled)
+	{
+		using RegistryKey registryKey = Registry.CurrentUser.CreateSubKey(RunKey);
+		if (enabled)
+		{
+			registryKey.SetValue("WordEasy", "\"" + Application.ExecutablePath + "\" --autostart");
+		}
+		else
+		{
+			registryKey.DeleteValue("WordEasy", throwOnMissingValue: false);
+		}
+		Store.Config.LaunchAtLogin = enabled;
+		Store.SaveConfig();
+	}
 
-        public static void SetAutostart(bool enabled)
-        {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (enabled)
-            {
-                key.SetValue("WordEasy", "\"" + Application.ExecutablePath + "\" --autostart");
-            }
-            else
-            {
-                key.DeleteValue("WordEasy", false);
-            }
-            Store.Config.LaunchAtLogin = enabled;
-            Store.SaveConfig();
-        }
-
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            if (e.CloseReason == CloseReason.UserClosing)
-            {
-                e.Cancel = true;
-                Hide();
-            }
-            base.OnFormClosing(e);
-        }
-    }
+	protected override void OnFormClosing(FormClosingEventArgs e)
+	{
+		if (e.CloseReason == CloseReason.UserClosing)
+		{
+			e.Cancel = true;
+			Hide();
+		}
+		base.OnFormClosing(e);
+	}
 }

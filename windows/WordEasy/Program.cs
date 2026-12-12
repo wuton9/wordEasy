@@ -1,59 +1,85 @@
 using System;
-using System.Linq;
 using System.IO;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace WordEasy
+namespace WordEasy;
+
+internal static class Program
 {
-    internal static class Program
-    {
-        [STAThread]
-        private static void Main(string[] args)
-        {
-            if (args.Contains("--install"))
-            {
-                Installer.Run();
-                return;
-            }
-
-            using var mutex = new Mutex(true, @"Local\WordEasy_v1_mac_port", out bool created);
-            if (!created)
-            {
-                try
-                {
-                    if (EventWaitHandle.TryOpenExisting(@"Local\WordEasy_Activate", out var handle))
-                    {
-                        handle.Set();
-                    }
-                }
-                catch { }
-                return;
-            }
-
-            ApplicationConfiguration.Initialize();
-            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-
-            Store.Load();
-            string installDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Programs", "WordEasy");
-            bool installed = (Environment.ProcessPath ?? "").StartsWith(installDir, StringComparison.OrdinalIgnoreCase);
-            bool autostart = args.Contains("--autostart");
-            if (!installed && !Store.Config.FirstRunDone && !autostart && !args.Contains("--portable") && !Paths.Portable)
-            {
-                var choice = MessageBox.Show(
-                    "是否把沃得易安装到本机？\n\n是：安装到用户目录，并创建桌面/开始菜单快捷方式、开机自启\n否：直接以绿色便携方式运行",
-                    "沃得易 安装",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-                if (choice == DialogResult.Yes)
-                {
-                    Installer.Run();
-                    return;
-                }
-            }
-
-            Application.Run(new AppContext());
-        }
-    }
+	[STAThread]
+	private static void Main(string[] args)
+	{
+		// FIX: log unhandled exceptions, otherwise app.log stays empty for exactly the
+		// crashes the documentation asks users to report.
+		Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+		Application.ThreadException += delegate(object? _, ThreadExceptionEventArgs e)
+		{
+			Store.Log("UI exception: " + e.Exception);
+		};
+		AppDomain.CurrentDomain.UnhandledException += delegate(object? _, UnhandledExceptionEventArgs e)
+		{
+			Store.Log("fatal exception: " + e.ExceptionObject);
+		};
+		TaskScheduler.UnobservedTaskException += delegate(object? _, UnobservedTaskExceptionEventArgs e)
+		{
+			Store.Log("unobserved task exception: " + e.Exception);
+			e.SetObserved();
+		};
+		if (args.Contains("--install"))
+		{
+			try
+			{
+				Installer.Run();
+			}
+			catch (Exception ex)
+			{
+				Store.Log("install failed: " + ex);
+				MessageBox.Show("安装失败：" + ex.Message, "沃得易安装");
+			}
+			return;
+		}
+		bool createdNew;
+		using (new Mutex(initiallyOwned: true, "Local\\WordEasy_v1_mac_port", out createdNew))
+		{
+			if (!createdNew)
+			{
+				try
+				{
+					// FIX: the first instance may still be constructing AppContext when the
+					// second launch arrives; retry briefly instead of exiting silently.
+					for (int i = 0; i < 20; i++)
+					{
+						if (EventWaitHandle.TryOpenExisting("Local\\WordEasy_Activate", out EventWaitHandle result))
+						{
+							result.Set();
+							result.Dispose();
+							return;
+						}
+						Thread.Sleep(200);
+					}
+					return;
+				}
+				catch
+				{
+					return;
+				}
+			}
+			AppInit.Initialize();
+			Store.Load();
+			string value = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "WordEasy");
+			bool num = (Environment.ProcessPath ?? "").StartsWith(value, StringComparison.OrdinalIgnoreCase);
+			bool flag = args.Contains("--autostart");
+			if (!num && !Store.Config.FirstRunDone && !flag && !args.Contains("--portable") && !Paths.Portable && MessageBox.Show("是否把沃得易安装到本机？\n\n是：安装到用户目录，并创建桌面/开始菜单快捷方式、开机自启\n否：直接以绿色便携方式运行", "沃得易 安装", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+			{
+				Installer.Run();
+			}
+			else
+			{
+				Application.Run(new AppContext());
+			}
+		}
+	}
 }

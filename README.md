@@ -28,6 +28,7 @@ CSV / Anki / PDF 导出。
     并做公式注入防护；
   - APKG：可直接导入 Anki；
   - PDF：A4 排版词汇表。
+- **多翻译源**（Windows 1.1.2）：Google（三个接口）/ Bing / MyMemory，首次启动自动测速、按最快线路优先，失败自动切换；设置中可手动固定翻译源。
 - **系统集成**：macOS 菜单栏 + Dock；Windows 托盘 + 开机自启 + 全屏暂停 + `Ctrl+Alt+Q` 退出。
 
 ![翻译浮窗](docs/screenshot-popup-1.3.png)
@@ -35,6 +36,8 @@ CSV / Anki / PDF 导出。
 ![单词本与导出](docs/screenshot-wordbook-1.3.png)
 
 ## 下载
+
+> **Windows 当前版本：1.1.2（修复版）**。1.1.0 存在启动即崩溃等缺陷，已从 Release 移除；1.1.2 修复 40+ 问题，并新增多翻译源自动测速选路（Google×3 / Bing / MyMemory）与中文句内英文单词的语境修复。详见 [Releases](https://github.com/wuton9/wordEasy/releases/latest)。
 
 前往 [Releases](https://github.com/wuton9/wordEasy/releases/latest) 下载：
 
@@ -78,7 +81,7 @@ dotnet publish -c Release -r win-x64 --self-contained true \
 
 ## 隐私
 
-翻译、词典、音标均为在线接口（Google / MyMemory / dictionaryapi.dev / Wiktionary），
+翻译、词典、音标均为在线接口（Google / Bing / MyMemory / dictionaryapi.dev / Wiktionary），
 选中文字会发送到对应服务；单词本、历史、配置仅保存在本机。
 
 ## 许可证

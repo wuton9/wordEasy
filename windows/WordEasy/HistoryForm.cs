@@ -1,112 +1,198 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace WordEasy
+namespace WordEasy;
+
+public sealed class HistoryForm : Form
 {
-    public sealed class HistoryForm : Form
-    {
-        private readonly DataGridView grid;
-        private readonly TextBox search;
-        private readonly Label countLabel;
+	private readonly DataGridView grid;
 
-        public HistoryForm()
-        {
-            Text = "历史记录";
-            Width = 760;
-            Height = 480;
-            StartPosition = FormStartPosition.CenterScreen;
-            Font = new Font("Microsoft YaHei UI", 9.5f);
+	private readonly TextBox search;
 
-            search = new TextBox { Dock = DockStyle.Top, Margin = new Padding(8) };
-            search.TextChanged += (_, _) => Reload();
+	private readonly Label countLabel;
 
-            grid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                RowHeadersVisible = false,
-                BackgroundColor = Color.White
-            };
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "text", HeaderText = "单词", FillWeight = 25 });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "meanings", HeaderText = "释义", FillWeight = 45 });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "count", HeaderText = "次数", FillWeight = 10, ReadOnly = true });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "last", HeaderText = "最近查询", FillWeight = 20 });
+	public HistoryForm()
+	{
+		Text = "历史记录";
+		base.Width = 760;
+		base.Height = 480;
+		base.StartPosition = FormStartPosition.CenterScreen;
+		Font = new Font("Microsoft YaHei UI", 9.5f);
+		search = new TextBox
+		{
+			Dock = DockStyle.Top,
+			Margin = new Padding(8)
+		};
+		search.TextChanged += delegate
+		{
+			Reload();
+		};
+		grid = new DataGridView
+		{
+			Dock = DockStyle.Fill,
+			ReadOnly = true,
+			AllowUserToAddRows = false,
+			AllowUserToDeleteRows = false,
+			AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+			SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+			MultiSelect = false,
+			RowHeadersVisible = false,
+			BackgroundColor = Color.White
+		};
+		grid.Columns.Add(new DataGridViewTextBoxColumn
+		{
+			Name = "text",
+			HeaderText = "单词",
+			FillWeight = 25f
+		});
+		grid.Columns.Add(new DataGridViewTextBoxColumn
+		{
+			Name = "meanings",
+			HeaderText = "释义",
+			FillWeight = 45f
+		});
+		grid.Columns.Add(new DataGridViewTextBoxColumn
+		{
+			Name = "count",
+			HeaderText = "次数",
+			FillWeight = 10f,
+			ReadOnly = true
+		});
+		grid.Columns.Add(new DataGridViewTextBoxColumn
+		{
+			Name = "last",
+			HeaderText = "最近查询",
+			FillWeight = 20f
+		});
+		FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel
+		{
+			Dock = DockStyle.Bottom,
+			Height = 44,
+			Padding = new Padding(8)
+		};
+		Button button = new Button
+		{
+			Text = "复制译文",
+			Width = 88
+		};
+		button.Click += delegate
+		{
+			CopySelected();
+		};
+		Button button2 = new Button
+		{
+			Text = "收藏",
+			Width = 72
+		};
+		button2.Click += delegate
+		{
+			FavoriteSelected();
+		};
+		Button button3 = new Button
+		{
+			Text = "清空",
+			Width = 72
+		};
+		button3.Click += delegate
+		{
+			ClearHistory();
+		};
+		Button button4 = new Button
+		{
+			Text = "关闭",
+			Width = 72
+		};
+		button4.Click += delegate
+		{
+			Hide();
+		};
+		flowLayoutPanel.Controls.Add(button);
+		flowLayoutPanel.Controls.Add(button2);
+		flowLayoutPanel.Controls.Add(button3);
+		flowLayoutPanel.Controls.Add(button4);
+		countLabel = new Label
+		{
+			Dock = DockStyle.Bottom,
+			Height = 24,
+			TextAlign = ContentAlignment.MiddleLeft
+		};
+		base.Controls.Add(grid);
+		base.Controls.Add(search);
+		base.Controls.Add(countLabel);
+		base.Controls.Add(flowLayoutPanel);
+		Reload();
+	}
 
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(8) };
-            var copy = new Button { Text = "复制译文", Width = 88 };
-            copy.Click += (_, _) => CopySelected();
-            var favorite = new Button { Text = "收藏", Width = 72 };
-            favorite.Click += (_, _) => FavoriteSelected();
-            var clear = new Button { Text = "清空", Width = 72 };
-            clear.Click += (_, _) => ClearHistory();
-            var close = new Button { Text = "关闭", Width = 72 };
-            close.Click += (_, _) => Hide();
-            buttons.Controls.Add(copy);
-            buttons.Controls.Add(favorite);
-            buttons.Controls.Add(clear);
-            buttons.Controls.Add(close);
+	public void Reload()
+	{
+		string query = search.Text.Trim();
+		List<HistoryEntry> list = (from h in Store.History
+			where query.Length == 0 || h.Text.Contains(query, StringComparison.OrdinalIgnoreCase) || string.Join(" ", h.Meanings).Contains(query, StringComparison.OrdinalIgnoreCase)
+			orderby h.LastTime descending
+			select h).ToList();
+		grid.Rows.Clear();
+		foreach (HistoryEntry item in list)
+		{
+			grid.Rows.Add(item.Text, string.Join(" / ", item.Meanings), item.Count, item.LastTime);
+		}
+		countLabel.Text = $"{list.Count} 条记录";
+	}
 
-            countLabel = new Label { Dock = DockStyle.Bottom, Height = 24, TextAlign = ContentAlignment.MiddleLeft };
-            Controls.Add(grid);
-            Controls.Add(search);
-            Controls.Add(countLabel);
-            Controls.Add(buttons);
+	private HistoryEntry Selected()
+	{
+		if (grid.CurrentRow == null)
+		{
+			return null;
+		}
+		string text = grid.CurrentRow.Cells[0].Value?.ToString();
+		return Store.History.FirstOrDefault((HistoryEntry h) => h.Text == text);
+	}
 
-            Reload();
-        }
+	private void CopySelected()
+	{
+		HistoryEntry historyEntry = Selected();
+		if (historyEntry != null)
+		{
+			try
+			{
+				Clipboard.SetText(string.Join(" / ", historyEntry.Meanings));
+			}
+			catch (Exception ex)
+			{
+				Store.Log("history copy failed: " + ex.Message);
+			}
+		}
+	}
 
-        public void Reload()
-        {
-            var query = search.Text.Trim();
-            var rows = Store.History
-                .Where(h => query.Length == 0 ||
-                            h.Text.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                            string.Join(" ", h.Meanings).Contains(query, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(h => h.LastTime)
-                .ToList();
-            grid.Rows.Clear();
-            foreach (var entry in rows)
-            {
-                grid.Rows.Add(entry.Text, string.Join(" / ", entry.Meanings), entry.Count, entry.LastTime);
-            }
-            countLabel.Text = $"{rows.Count} 条记录";
-        }
+	private void FavoriteSelected()
+	{
+		HistoryEntry historyEntry = Selected();
+		if (historyEntry != null)
+		{
+			Store.ToggleFavorite(historyEntry.Text, historyEntry.Meanings.FirstOrDefault() ?? "", historyEntry.Lang);
+		}
+	}
 
-        private HistoryEntry Selected()
-        {
-            if (grid.CurrentRow == null) return null;
-            string text = grid.CurrentRow.Cells[0].Value?.ToString();
-            return Store.History.FirstOrDefault(h => h.Text == text);
-        }
+	private void ClearHistory()
+	{
+		if (MessageBox.Show("确定清空全部历史记录吗？", "清空", MessageBoxButtons.OKCancel) == DialogResult.OK)
+		{
+			Store.ClearHistory();
+			Reload();
+		}
+	}
 
-        private void CopySelected()
-        {
-            var entry = Selected();
-            if (entry == null) return;
-            Clipboard.SetText(string.Join(" / ", entry.Meanings));
-        }
-
-        private void FavoriteSelected()
-        {
-            var entry = Selected();
-            if (entry == null) return;
-            Store.ToggleFavorite(entry.Text, entry.Meanings.FirstOrDefault() ?? "", entry.Lang);
-        }
-
-        private void ClearHistory()
-        {
-            if (MessageBox.Show("确定清空全部历史记录吗？", "清空", MessageBoxButtons.OKCancel) == DialogResult.OK)
-            {
-                Store.ClearHistory();
-                Reload();
-            }
-        }
-    }
+	protected override void OnFormClosing(FormClosingEventArgs e)
+	{
+		if (e.CloseReason == CloseReason.UserClosing)
+		{
+			// AppContext caches this form instance; disposing it would break reopening.
+			e.Cancel = true;
+			Hide();
+		}
+		base.OnFormClosing(e);
+	}
 }

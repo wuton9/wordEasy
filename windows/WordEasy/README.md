@@ -1,6 +1,8 @@
-# Windows 版（C# / WinForms）
+# Windows 版（C# / WinForms）· 1.1.2 修复版
 
 与 macOS 版功能对齐的 Windows 重写实现，编译为自包含单文件 exe。
+
+> **1.1.2 修复版说明**：1.1.0 因 `PopupForm` 构造顺序问题在真实 Windows 上启动即崩溃（NullReferenceException），且另有多处功能缺陷。本版本由反编译源码重建并修复（启动崩溃、浮窗尺寸/折叠/定位、无选区取词、词典音标、APKG/PDF 导出、中文快捷方式安装等 40 余项），并恢复多翻译源与自动测速选路（Google×3 / Bing / MyMemory，不再因单一源限流而报"请求频繁/额度用尽"），修复中文句中英文单词的语境重复/误译问题；通过 51 项自动化回归测试（49 通过、2 项环境性跳过）、4 项真实网络用例与导出文件独立校验（35/35）。详见包内 `验证报告.md`。详见包内 `验证报告.md`。
 
 ## 构建
 
@@ -12,7 +14,9 @@ dotnet publish -c Release -r win-x64 --self-contained true \
   -o dist
 ```
 
-产物：`dist/WordEasy.exe`（约 66 MB，自包含 .NET 运行时）。
+产物：`dist/WordEasy.exe`（约 64 MB，自包含 .NET 运行时）。
+
+> 注：1.1.2 的修复源码见发行包 `源码\`，可直接 `dotnet publish` 重建。
 
 ## 结构
 
