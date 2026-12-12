@@ -2,7 +2,7 @@
 
 把 Windows 安装包 `沃得易安装程序.exe` 里那套「划词翻译」功能，用 Swift + AppKit 重新实现为原生 macOS 应用（`.app` / `.dmg`）。
 
-![翻译弹窗](docs/we_popup.png)
+![翻译弹窗](docs/we_popup-1.3.png)
 
 ## 一、先说结论：为什么不是「格式转换」
 
@@ -36,7 +36,7 @@
 
 > 菜单栏图标就是入口：应用没有 Dock 图标、没有主窗口（与 Windows 原版"后台运行、无托盘图标"的形态一致，只是 macOS 默认给了菜单栏图标）。
 
-![设置窗口](docs/we_settings.png)
+![设置窗口](docs/we_settings-1.3.png)
 
 ## 三、功能对照
 
@@ -56,7 +56,7 @@
 | 开机自启 | 启动文件夹快捷方式 | `SMAppService` 登录项（设置里开关） |
 | 单实例 | 互斥体 | 系统默认单实例（菜单栏常驻） |
 
-![单词本](docs/we_wordbook.png)
+![单词本](docs/we_wordbook-1.3.png)
 
 ## 四、数据与目录
 

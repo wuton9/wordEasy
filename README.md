@@ -30,8 +30,9 @@ CSV / Anki / PDF 导出。
   - PDF：A4 排版词汇表。
 - **系统集成**：macOS 菜单栏 + Dock；Windows 托盘 + 开机自启 + 全屏暂停 + `Ctrl+Alt+Q` 退出。
 
-![翻译浮窗](docs/screenshot-popup.png)
-![设置](docs/screenshot-settings.png)
+![翻译浮窗](docs/screenshot-popup-1.3.png)
+![设置](docs/screenshot-settings-1.3.png)
+![单词本与导出](docs/screenshot-wordbook-1.3.png)
 
 ## 下载
 
